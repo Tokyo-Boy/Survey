@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Survey</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #22c55e;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .survey-card {
+      background: var(--card-bg);
+      padding: 40px 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      width: 100%;
+      max-width: 580px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    /* Fixed Stepper Track Layout with explicit item spacing */
+    .stepper-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 30px;
+      position: relative;
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 50px;
+    }
+
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #cbd5e1;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .step-circle.active {
+      background-color: var(--primary);
+      color: white;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+    }
+
+    .step-circle.completed {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .step-circle.ellipsis {
+      background-color: transparent;
+      color: #94a3b8;
+      width: auto;
+      padding: 0 4px;
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    p.subtitle {
+      color: var(--text-light);
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      text-align: left;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* Options Styling */
+    .options-container {
+      margin: 24px 0;
+      text-align: left;
+    }
+
+    .option-item {
+      margin-bottom: 12px;
+    }
+
+    .option-item label {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .option-item label:hover {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .option-item input[type="radio"] {
+      margin-right: 12px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    /* Textarea Styling */
+    textarea {
+      width: 100%;
+      height: 100px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 15px;
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    /* Scale / Linear Grid Styling */
+    .scale-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .scale-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 4px;
+      min-width: 32px;
+    }
+
+    .scale-item input {
+      accent-color: var(--primary);
+      margin-top: 8px;
+      width: 16px;
+      height: 16px;
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-light);
+      padding: 0 8px;
+    }
+
+    /* Global Button Styling */
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Custom Dialog Popups */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      padding: 32px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal h3 {
+      text-align: center;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .modal p {
+      color: var(--text-light);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .modal-buttons {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    /* Dynamic Modern Countdown Display */
+    .countdown-timer {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 20px;
+      background: #f1f5f9;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    /* Modern Inline Validation Alert Box */
+    .custom-alert {
+      display: none;
+      background-color: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    /* Mobile Adaptations */
+    @media (max-width: 480px) {
+      .survey-card {
+        padding: 24px 16px;
+      }
+      h2 { font-size: 20px; }
+      h3 { font-size: 16px; }
+      .modal-buttons {
+        flex-direction: column;
+      }
+      .step-circle {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="survey-card" id="surveyBox">
+    <div class="stepper-container" id="stepperContainer" style="display: none;"></div>
+
+    <h2>Event Feedback Survey</h2>
+    <p class="subtitle" id="surveySubtitle">Please take a brief moment to share your feedback.</p>
+    <hr>
+    <div id="questionContainer">
+      <p style="margin-bottom: 24px; color: var(--text-light); line-height: 1.5;">Click the button below to start our quick evaluation check.</p>
+      <button onclick="startSurvey()">Start Survey</button>
+    </div>
+  </div>
+
+  <div class="modal" id="discountModal">
+    <div class="modal-content">
+      <h3>Wait! You're Done! 🎉</h3>
+      <p>Would you like to answer a few more questions to unlock a <strong>10% Discount Code</strong>?</p>
+      <div class="modal-buttons">
+        <button onclick="acceptOffer()">Yes, absolutely!</button>
+        <button class="btn-secondary" onclick="rejectOffer()">No thanks</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="sureModal">
+    <div class="modal-content">
+      <h3>Are you sure? 🤔</h3>
+      <p>It's an amazing deal, and it really helps us out. Are you absolutely certain you want to skip it?</p>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="forceContinue()">Yes, Skip it</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="transitionModal">
+    <div class="modal-content">
+      <h3 style="color: var(--success);">Thank You! ✨</h3>
+      <p>THANK YOU for confirming you want to continue the survey!</p>
+      <p style="margin-top: 10px; font-size: 14px;">Preparing your next 50 questions automatically...</p>
+      <div class="countdown-timer" id="timerDisplay">5</div>
+    </div>
+  </div>
+
+  <script>
+    const surveyData = {
+      firstPart: [
+        { id: 1, questionText: "How would you rate your overall experience with the event?", type: "multiple-choice", options: ["Excellent", "Good", "Fair", "Poor"] },
+        { id: 2, questionText: "What was your favorite part of the event?", type: "open-ended" },
+        { id: 3, questionText: "How organized do you feel the event was?", type: "scale", range: { min: 1, max: 5, lowLabel: "Very Disorganized", highLabel: "Very Organized" } },
+        { id: 4, questionText: "Was the event held at a convenient date and time?", type: "boolean", options: ["Yes", "No"] },
+        { id: 5, questionText: "How did you first hear about this event?", type: "multiple-choice", options: ["Social Media", "Friends/Word of Mouth", "Flyers/Posters", "Email/Newsletter"] },
+        { id: 6, questionText: "Would you attend a similar event in the future?", type: "boolean", options: ["Yes", "No"] },
+        { id: 7, questionText: "How likely are you to recommend our events to a friend?", type: "scale", range: { min: 1, max: 10, lowLabel: "Not likely at all", highLabel: "Extremely likely" } },
+        { id: 8, questionText: "What topics or activities would you like to see featured next time?", type: "open-ended" },
+        { id: 9, questionText: "How would you rate the helpfulness of the event staff or volunteers?", type: "multiple-choice", options: ["Very Helpful", "Somewhat Helpful", "Neutral", "Not Helpful"] },
+        { id: 10, questionText: "Do you have any additional comments or suggestions for improvement?", type: "open-ended" }
+      ],
+      secondPart: [
+        { id: 11, questionText: "How would you rate the check-in or registration process?", type: "multiple-choice", options: ["Very Smooth", "Somewhat Smooth", "A bit confusing", "Very difficult"] },
+        { id: 12, questionText: "Was the venue easy to find and navigate?", type: "boolean", options: ["Yes", "No"] },
+        { id: 13, questionText: "How would you rate the cleanliness of the venue?", type: "scale", range: { min: 1, max: 5, lowLabel: "Poor", "highLabel": "Excellent" } },
+        { id: 14, questionText: "What did you think of the catering or food options provided?", type: "multiple-choice", options: ["Excellent", "Good", "Average", "Poor", "N/A - Didn't eat"] },
+        { id: 15, questionText: "Were your dietary restrictions accommodated?", type: "multiple-choice", options: ["Yes, completely", "Somewhat", "No", "N/A"] },
+        { id: 16, questionText: "How comfortable was the seating/environment?", type: "scale", range: { min: 1, max: 5, lowLabel: "Uncomfortable", "highLabel": "Very Comfortable" } },
+        { id: 17, questionText: "How would you rate the quality of the audio and visual equipment?", type: "multiple-choice", options: ["Great", "Acceptable", "Needed improvement", "N/A"] },
+        { id: 18, questionText: "Did the event start and end on time?", type: "boolean", options: ["Yes", "No"] },
+        { id: 19, questionText: "Was the duration of the event appropriate?", type: "multiple-choice", options: ["Too long", "Just right", "Too short"] },
+        { id: 20, questionText: "How much value did you get out of this event relative to your expectations?", type: "scale", range: { min: 1, max: 5, lowLabel: "No value", "highLabel": "Immense value" } },
+        { id: 21, questionText: "Which session or presentation did you find the most useful?", type: "open-ended" },
+        { id: 22, questionText: "Which session or presentation did you find the least useful?", type: "open-ended" },
+        { id: 23, questionText: "How would you rate the expertise of the speakers/presenters?", type: "scale", range: { min: 1, max: 5, lowLabel: "Not knowledgeable", "highLabel": "Highly expert" } },
+        { id: 24, questionText: "Did the presentations leave enough time for audience questions?", type: "boolean", options: ["Yes", "No"] },
+        { id: 25, questionText: "Did you learn something new today that you can apply immediately?", type: "boolean", options: ["Yes", "No"] },
+        { id: 26, questionText: "How engaging were the activities or workshops?", type: "scale", range: { min: 1, max: 5, lowLabel: "Boring", "highLabel": "Highly engaging" } },
+        { id: 27, questionText: "Was the pace of the presentations too fast, too slow, or just right?", type: "multiple-choice", options: ["Too fast", "Just right", "Too slow"] },
+        { id: 28, questionText: "Would you prefer more hands-on activities in future events?", type: "boolean", options: ["Yes", "No"] },
+        { id: 29, questionText: "Did you have sufficient opportunities to network or meet new people?", type: "boolean", options: ["Yes", "No"] },
+        { id: 30, questionText: "What was the most valuable connection or conversation you had?", type: "open-ended" },
+        { id: 31, questionText: "How would you rate the pricing of the ticket/entry fee?", type: "multiple-choice", options: ["Underpriced", "Reasonable", "Overpriced", "N/A - Free event"] },
+        { id: 32, questionText: "Did you purchase any merchandise or extra items at the event?", type: "boolean", options: ["Yes", "No"] },
+        { id: 33, questionText: "How would you rate the quality of the event materials or swag provided?", type: "multiple-choice", options: ["Excellent", "Good", "Fair", "Poor", "None provided"] },
+        { id: 34, questionText: "Was the pre-event communication clear and informative?", type: "scale", range: { min: 1, max: 5, lowLabel: "Confusing", "highLabel": "Extremely clear" } },
+        { id: 35, questionText: "Did you use the event app or website?", type: "boolean", options: ["Yes", "No"] },
+        { id: 36, questionText: "If you used the app/website, how user-friendly was it?", type: "scale", range: { min: 1, max: 5, lowLabel: "Frustrating", "highLabel": "Seamless" } },
+        { id: 37, questionText: "What is your preferred method for receiving future event updates?", type: "multiple-choice", options: ["Email", "SMS/Text", "Social Media", "Physical Mail"] },
+        { id: 38, questionText: "Have you attended this specific event in previous years?", type: "boolean", options: ["Yes", "No"] },
+        { id: 39, questionText: "If yes, how did this year's event compare to past years?", type: "multiple-choice", options: ["Much better", "About the same", "Worse", "N/A"] },
+        { id: 40, questionText: "What is the primary reason you chose to attend today?", type: "open-ended" },
+        { id: 41, questionText: "Do you feel this event created a strong sense of community?", type: "boolean", options: ["Yes", "No"] },
+        { id: 42, questionText: "How would you describe the overall atmosphere or vibe?", type: "multiple-choice", options: ["Energetic", "Professional", "Casual/Relaxed", "Dull"] },
+        { id: 43, questionText: "Did you experience any technical difficulties during the event?", type: "boolean", options: ["Yes", "No"] },
+        { id: 44, questionText: "If you experienced technical difficulties, please describe them briefly:", type: "open-ended" },
+        { id: 45, questionText: "Was parking or public transit access adequate for this location?", type: "multiple-choice", options: ["Yes, very easy", "Acceptable", "Difficult", "N/A"] },
+        { id: 46, questionText: "Would you prefer future events to be hosted online/virtually?", type: "multiple-choice", options: ["Prefer Virtual", "Prefer In-Person", "Prefer a Hybrid model"] },
+        { id: 47, questionText: "What time of day do you prefer for these types of events?", type: "multiple-choice", options: ["Morning", "Afternoon", "Evening", "Full Day"] },
+        { id: 48, questionText: "What day of the week is best for you to attend?", type: "multiple-choice", options: ["Weekday", "Saturday", "Sunday"] },
+        { id: 49, questionText: "How far did you travel to attend this event?", type: "multiple-choice", options: ["Less than 15 mins", "15-30 mins", "30-60 mins", "Over an hour"] },
+        { id: 50, questionText: "Did you attend this event alone or with a group?", type: "multiple-choice", options: ["Alone", "With colleagues", "With friends/family"] },
+        { id: 51, questionText: "How likely are you to share your experience on social media?", type: "scale", range: { min: 1, max: 5, lowLabel: "Not at all", "highLabel": "Highly likely" } },
+        { id: 52, questionText: "Which social media platform do you use most frequently?", type: "multiple-choice", options: ["Instagram", "TikTok", "X / Twitter", "LinkedIn", "Other/None"] },
+        { id: 53, questionText: "Did the event graphics, logos, and branding look professional?", type: "boolean", options: ["Yes", "No"] },
+        { id: 54, questionText: "Was there enough signage to find rooms, restrooms, or exits?", type: "boolean", options: ["Yes", "No"] },
+        { id: 55, questionText: "Would you be interested in volunteering for our next event?", type: "boolean", options: ["Yes", "No"] },
+        { id: 56, questionText: "Would you be interested in speaking or presenting at a future event?", type: "boolean", options: ["Yes", "No"] },
+        { id: 57, questionText: "Would your company or organization be interested in sponsoring future events?", type: "multiple-choice", options: ["Yes", "No", "Maybe/Need more info", "N/A"] },
+        { id: 58, questionText: "What is your primary industry or field of study?", type: "open-ended" },
+        { id: 59, questionText: "Please select your age range (Optional):", type: "multiple-choice", options: ["Under 18", "18-24", "25-34", "35-54", "55+"] },
+        { id: 60, questionText: "Is there anything else we should know to make your next experience better?", type: "open-ended" }
+      ]
+    };
+
+    let currentPool = [];
+    let currentIndex = 0;
+    let answers = {};
+
+    function startSurvey() {
+      currentPool = surveyData.firstPart;
+      currentIndex = 0;
+
+      const card = document.getElementById('surveyBox');
+      card.innerHTML = `
+        <div class="stepper-container" id="stepperContainer"></div>
+        <h2 id="surveyTitle">Event Feedback</h2>
+        <p class="subtitle" id="surveySubtitle">Standard Evaluation Module</p>
+        <div class="custom-alert" id="inlineAlert">Please select or type an answer before moving forward.</div>
+        <hr>
+        <div id="questionContainer"></div>
+        <br>
+        <button id="nextBtn" onclick="submitAnswer()">Next Question</button>
+      `;
+      
+      renderQuestion();
+    }
+
+    function updateStepperUI() {
+      const activeQuestion = currentPool[currentIndex];
+      if (!activeQuestion) return;
+
+      const tracker = document.getElementById('stepperContainer');
+      tracker.style.display = 'flex';
+      tracker.innerHTML = '';
+
+      const relativePosition = (currentPool === surveyData.firstPart) ? activeQuestion.id : (activeQuestion.id - 10);
+      const poolTotalSteps = currentPool.length;
+
+      let startIdx = 1;
+      let endIdx = poolTotalSteps;
+
+      if (poolTotalSteps > 7) {
+        startIdx = Math.max(1, relativePosition - 2);
+        endIdx = Math.min(poolTotalSteps, startIdx + 4);
+        
+        if (endIdx - startIdx < 4) {
+          startIdx = Math.max(1, endIdx - 4);
+        }
+      }
+
+      if (startIdx > 1) {
+        const breakNode = document.createElement('div');
+        breakNode.className = 'step-circle ellipsis';
+        breakNode.innerText = '...';
+        tracker.appendChild(breakNode);
+      }
+
+      for (let i = startIdx; i <= endIdx; i++) {
+        const circle = document.createElement('div');
+        const absoluteId = (currentPool === surveyData.firstPart) ? i : (i + 10);
+        circle.innerText = absoluteId;
+
+        if (i < relativePosition) {
+          circle.className = 'step-circle completed';
+        } else if (i === relativePosition) {
+          circle.className = 'step-circle active';
+        } else {
+          circle.className = 'step-circle';
+        }
+        tracker.appendChild(circle);
+      }
+
+      if (endIdx < poolTotalSteps) {
+        const breakNode = document.createElement('div');
+        breakNode.className = 'step-circle ellipsis';
+        breakNode.innerText = '...';
+        tracker.appendChild(breakNode);
+      }
+    }
+
+    function renderQuestion() {
+      const inlineAlert = document.getElementById('inlineAlert');
+      if (inlineAlert) inlineAlert.style.display = 'none';
+
+      const container = document.getElementById('questionContainer');
+      container.innerHTML = "";
+      
+      if (currentIndex >= currentPool.length) {
+        if (currentPool === surveyData.firstPart) {
+          document.getElementById('discountModal').style.display = 'flex';
+        } else {
+          document.getElementById('stepperContainer').style.display = 'none';
+          document.getElementById('surveyBox').innerHTML = `
+            <h2>Survey Complete! 🎉</h2>
+            <hr>
+            <p style="color: var(--text-light); line-height: 1.6;">Thank you for completing all 60 items! Your responses have been processed securely.</p>
+          `;
+        }
+        return;
+      }
+
+      const q = currentPool[currentIndex];
+      updateStepperUI();
+      
+      if (currentPool === surveyData.firstPart) {
+        document.getElementById('surveySubtitle').innerText = `Question ${q.id} of 10`;
+      } else {
+        document.getElementById('surveySubtitle').innerText = `Bonus Module — Question ${q.id} of 60`;
+      }
+
+      const qText = document.createElement('h3');
+      qText.innerText = q.questionText;
+      container.appendChild(qText);
+
+      const optionsDiv = document.createElement('div');
+      optionsDiv.className = "options-container";
+
+      if (q.type === 'multiple-choice' || q.type === 'boolean') {
+        q.options.forEach(opt => {
+          optionsDiv.innerHTML += `
+            <div class="option-item">
+              <label><input type="radio" name="qAnsw" value="${opt}"><span>${opt}</span></label>
+            </div>`;
+        });
+      } else if (q.type === 'open-ended') {
+        optionsDiv.innerHTML = `<textarea id="openAnsw" placeholder="Type your response here..."></textarea>`;
+      } else if (q.type === 'scale') {
+        let scaleItems = '';
+        for(let i = q.range.min; i <= q.range.max; i++) {
+          scaleItems += `
+            <div class="scale-item" onclick="this.querySelector('input').checked = true">
+              <span style="font-size:14px; font-weight:600;">${i}</span>
+              <input type="radio" name="qAnsw" value="${i}">
+            </div>`;
+        }
+        optionsDiv.innerHTML = `
+          <div class="scale-container">${scaleItems}</div>
+          <div class="scale-labels">
+            <span>${q.range.lowLabel}</span>
+            <span>${q.range.highLabel}</span>
+          </div>`;
+      }
+
+      container.appendChild(optionsDiv);
+    }
+
+    function submitAnswer() {
+      const q = currentPool[currentIndex];
+      let value = null;
+
+      if (q.type === 'open-ended') {
+        value = document.getElementById('openAnsw').value;
+      } else {
+        const checked = document.querySelector('input[name="qAnsw"]:checked');
+        if (checked) value = checked.value;
+      }
+
+      if (!value || value.trim() === "") {
+        document.getElementById('inlineAlert').style.display = 'block';
+        return;
+      }
+
+      answers[q.id] = value;
+      currentIndex++;
+      renderQuestion();
+    }
+
+    function acceptOffer() {
+      document.getElementById('discountModal').style.display = 'none';
+      document.getElementById('sureModal').style.display = 'none';
+      startSecondPart();
+    }
+
+    function rejectOffer() {
+      document.getElementById('discountModal').style.display = 'none';
+      document.getElementById('sureModal').style.display = 'flex';
+    }
+
+    function forceContinue() {
+      document.getElementById('sureModal').style.display = 'none';
+      runTransitionCountdown();
+    }
+
+    // Handles the automated 5-second countdown timer process smoothly
+    function runTransitionCountdown() {
+      const transitionModal = document.getElementById('transitionModal');
+      const timerDisplay = document.getElementById('timerDisplay');
+      
+      transitionModal.style.display = 'flex';
+      let timeLeft = 5;
+      timerDisplay.innerText = timeLeft;
+
+      const countdownInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.innerText = timeLeft;
+
+        if (timeLeft <= 0) {
+          clearInterval(countdownInterval);
+          transitionModal.style.display = 'none';
+          startSecondPart();
+        }
+      }, 1000);
+    }
+
+    function startSecondPart() {
+      currentPool = surveyData.secondPart;
+      currentIndex = 0;
+      renderQuestion();
+    }
+  </script>
+</body>
+</html>
